@@ -2,9 +2,7 @@
 
 **Practice data structures and algorithms with an AI mentor that helps you think before it shows the solution.** AlgoMentor combines a curated problem library, a Monaco code editor, progressive hints, and personal progress tracking in one responsive workspace.
 
-<p align="center">
-  <a href="https://algomentor-topaz.vercel.app/"><strong>Open the live app →</strong></a>
-</p>
+**Live demo:** [AlgoMentor](https://algomentor-topaz.vercel.app/)
 
 ## Highlights
 
@@ -129,6 +127,3 @@ AlgoMentor/
 | `frontend` | `npm run lint` | Run Oxlint |
 | `frontend` | `npm run preview` | Preview the production build locally |
 
-## Live demo
-
-[algomentor-topaz.vercel.app](https://algomentor-topaz.vercel.app/)
