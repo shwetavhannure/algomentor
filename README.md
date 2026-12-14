@@ -1,265 +1,134 @@
-# AlgoMentor: Interactive AI-Powered DSA Practice Platform
+# AlgoMentor
 
-An interactive, AI-assisted Data Structures and Algorithms (DSA) practice platform designed to help developers strengthen their problem-solving skills through progressive hints, personalized guidance, and performance analytics—without immediately relying on complete solutions.
+**Practice data structures and algorithms with an AI mentor that helps you think before it shows the solution.** AlgoMentor combines a curated problem library, a Monaco code editor, progressive hints, and personal progress tracking in one responsive workspace.
 
----
+<p align="center">
+  <a href="https://algomentor-topaz.vercel.app/"><strong>Open the live app →</strong></a>
+</p>
 
-## Key Features
+## Highlights
 
-- **Progressive 4-Tier Hint System:** Guides users through a structured learning path: Nudge → Approach → Pseudocode → Full Solution, encouraging independent problem-solving before revealing the complete answer.
-- **Dynamic Multi-Model AI Engine:** Powered by the Groq API for fast hint generation, code complexity analysis, and configurable fallback models for improved reliability.
-- **Interactive Workspace & Code Editor:** Provides an integrated coding workspace with dedicated actions for requesting hints, analyzing time and space complexity, and marking problems as solved.
-- **Progress Tracking & Analytics:** Tracks daily solving streaks, completed problems, and an **Independence Score** that measures how often users solve problems using Hint 2 or an earlier hint level.
-- **Personalized Learning Experience:** Allows users to configure their preferred programming language and target difficulty for a more customized practice experience.
+- **Progressive guidance:** Unlock one hint at a time: nudge, approach, pseudocode, then (with confirmation) a full solution. Hints use your problem, selected language, and current code as context.
+- **AI code feedback:** Request an estimate of time and space complexity with a short explanation.
+- **Focused coding workspace:** Write in the Monaco editor with JavaScript, Python, Java, C++, C, or Go. Adjust editor appearance and use light or dark mode.
+- **Curated DSA practice:** Browse problems across topics and difficulty levels, or write your own problem statement.
+- **Guest preview:** Try hints and complexity analysis without an account. Guest requests are rate limited; sign in to unlock all hint levels and save progress.
+- **Progress dashboard:** Track solved problems, a daily streak, topic activity, and your independence score. The score is the share of solved problems completed using hint level 2 or lower.
+- **Account options:** Sign in with email and password or Google, then save your preferred language and editor settings.
+- **Choose an AI model:** Use a configured Groq, OpenAI, or Anthropic model. The app uses the selected model for a request; it does not automatically fall back to another provider.
 
----
+## How it works
 
-## System Architecture & Data Flow
-
-```text
-[ Browser / Frontend ]
-          │
-          │ HTTP Requests
-          ▼
-[ Express.js Backend ]
-          │
-          ├──────> [ Authentication & Authorization ]
-          │                    │
-          │                    ▼
-          │              [ JWT / Google OAuth ]
-          │
-          ├──────> [ AI Hint Engine ]
-          │                    │
-          │                    ▼
-          │              [ Groq API / Optional Models ]
-          │                    │
-          │                    ▼
-          │              [ Generated Guidance ]
-          │
-          └──────> [ MongoDB Database ]
-                              │
-                    (Store User Progress)
-                              │
-                              ▼
-                    [ Dashboard Analytics ]
+```mermaid
+flowchart LR
+    Browser[React + Vite app] -->|REST API| API[Express backend]
+    API --> DB[(MongoDB)]
+    API --> AI[Configured AI provider]
+    Browser --> Editor[Monaco editor]
 ```
 
-1. **Authentication:** Users sign in using email/password authentication or Google OAuth 2.0. The backend validates credentials and manages authenticated requests.
-2. **Problem Selection:** Users select a DSA problem based on their preferred difficulty and programming language.
-3. **Code Workspace:** Users write and modify their solutions in the integrated coding workspace.
-4. **AI Assistance:** When users request a hint, the frontend sends the problem statement, relevant code context, and requested hint level to the backend.
-5. **Model Inference:** The backend communicates with the Groq API or configured fallback models to generate contextual guidance, pseudocode, or a complete solution according to the requested hint tier.
-6. **Complexity Analysis:** Users can request AI-assisted analysis of the expected time and space complexity of their approach.
-7. **Progress Tracking:** When a problem is marked as solved, the backend updates the user's progress, streak information, and independence metrics in MongoDB.
-8. **Dashboard Synchronization:** The dashboard retrieves persisted user statistics and displays updated learning progress.
+The frontend is deployed on Vercel. The backend is a separate Express service and needs a reachable MongoDB database and at least one configured AI provider for AI features.
 
----
+## Tech stack
 
-## Tech Stack
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS, React Router |
+| Code editor | Monaco Editor |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB with Mongoose |
+| AI providers | Groq, OpenAI, Anthropic (configured by API key) |
+| Authentication | JWT and Google OAuth |
 
-| Component | Technology | Purpose |
-| :--- | :--- | :--- |
-| Frontend | React, Vite, Tailwind CSS | Responsive interface, interactive workspace, and dashboard |
-| Backend | Node.js, Express.js | REST API, business logic, authentication, and AI integration |
-| Database | MongoDB | User profiles, problem data, solving history, and analytics |
-| AI Inference | Groq API, optional OpenAI/Anthropic models | Progressive hint generation and complexity analysis |
-| Authentication | JWT, Google OAuth 2.0 | User identity verification and protected API access |
-| API Communication | REST APIs, Fetch/Axios | Communication between frontend and backend |
-| Configuration | Environment variables, `.env` | Secure management of API keys and application settings |
-| Version Control | Git, GitHub | Source code management and collaboration |
+## Run locally
 
----
+### Requirements
 
-## Project Structure
+- Node.js and npm
+- MongoDB, either local or MongoDB Atlas
+- An API key for at least one supported AI provider to use AI features
+- A Google OAuth client ID if you want Google sign-in
 
-```text
-algomentor/
-├── backend/
-│   ├── config/
-│   │   └── db.js                  # Database connection and configuration
-│   ├── controllers/
-│   │   ├── authController.js      # Authentication logic
-│   │   ├── problemController.js   # Problem retrieval and management
-│   │   ├── hintController.js      # AI hints and complexity analysis
-│   │   └── progressController.js  # Solved status and analytics
-│   ├── middleware/
-│   │   └── authMiddleware.js      # JWT verification and route protection
-│   ├── models/
-│   │   ├── User.js                # User schema
-│   │   ├── Problem.js             # Problem schema
-│   │   └── Progress.js            # User progress schema
-│   ├── routes/
-│   │   ├── authRoutes.js           # Authentication endpoints
-│   │   ├── problemRoutes.js        # Problem endpoints
-│   │   ├── hintRoutes.js           # AI assistance endpoints
-│   │   └── progressRoutes.js       # Progress endpoints
-│   ├── services/
-│   │   └── aiService.js            # AI model integration and fallbacks
-│   ├── server.js                   # Express server entry point
-│   ├── .env                        # Backend environment variables
-│   └── package.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── GoogleButton.jsx    # Google sign-in component
-│   │   │   ├── MentorPanel.jsx     # AI mentor and hint interface
-│   │   │   ├── CodeEditor.jsx      # Coding workspace
-│   │   │   └── ProgressCard.jsx    # Dashboard metric cards
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx     # Authentication state
-│   │   ├── pages/
-│   │   │   ├── Auth.jsx            # Login and registration
-│   │   │   ├── Dashboard.jsx       # User progress dashboard
-│   │   │   ├── Workspace.jsx       # Problem-solving workspace
-│   │   │   └── Profile.jsx         # User preferences
-│   │   ├── utils/
-│   │   │   └── api.js              # Backend API communication
-│   │   ├── App.jsx                 # Main React application
-│   │   └── main.jsx                # Frontend entry point
-│   ├── .env                        # Frontend environment variables
-│   └── package.json
-│
-├── .gitignore
-└── README.md
-```
+### 1. Configure the backend
 
-*Note: The structure above is a reference layout. Adjust file and folder names to match your actual implementation.*
+Create `backend/.env`:
 
----
-
-## Local Setup Instructions
-
-### 1. Prerequisites
-
-- **Node.js:** Version 18.0.0 or higher.
-- **npm:** Included with Node.js.
-- **MongoDB:** A local MongoDB instance or MongoDB Atlas connection string.
-- **Groq API Key:** Required for AI hint generation.
-- **Google Cloud Project:** Required if Google OAuth 2.0 authentication is enabled.
-
-### 2. Installation & Running
-
-The backend and frontend run independently. Use two terminals.
-
-#### Backend Setup
-
-```bash
-# Clone the repository
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-
-# Navigate to the project directory
-cd algomentor
-
-# Navigate to backend
-cd backend
-
-# Install dependencies
-npm install
-
-# Start the backend development server
-npm run dev
-```
-
-The backend is expected to run at `http://localhost:5000` if configured to use port 5000.
-
-If your project exposes a health endpoint, verify it at:
-
-`http://localhost:5000/api/health`
-
-#### Frontend Setup
-
-Open a second terminal:
-
-```bash
-# Navigate to the frontend directory
-cd algomentor/frontend
-
-# Install dependencies
-npm install
-
-# Start the Vite development server
-npm run dev
-```
-
-The frontend is expected to run at `http://localhost:5173` with the default Vite configuration.
-
-*Note: The repository URL, available npm scripts, port numbers, and health endpoint must match your actual project configuration.*
-
-### 3. Environment Variables Configuration
-
-Create a `.env` file inside the `backend/` directory:
-
-```ini
+```env
 PORT=5000
 NODE_ENV=development
-
-MONGO_URI=mongodb://localhost:27017/algomentor
-
-JWT_SECRET=your_strong_jwt_secret_here
-
-GROQ_API_KEY=your_groq_api_key_here
-
-OPENAI_API_KEY=your_openai_api_key_optional
-ANTHROPIC_API_KEY=your_anthropic_api_key_optional
-
-EXTRA_MODELS=openai:gpt-4.1-mini
-
-GOOGLE_CLIENT_ID=your_google_client_id_here
+MONGO_URI=mongodb://127.0.0.1:27017/algomentor
+JWT_SECRET=replace_with_a_long_random_secret
+GROQ_API_KEY=your_groq_api_key
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
+CLIENT_URL=http://localhost:5173
 ```
 
-Create a `.env` file inside the `frontend/` directory:
+Use the key for the provider you plan to use: `GROQ_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`. To add selectable models, set `EXTRA_MODELS` as a comma-separated list such as `openai:model-id,anthropic:model-id`. `DEFAULT_MODEL` (or `GROQ_MODEL`) can select the default from the configured catalog. Google sign-in is optional; omit the Google keys if you do not need it.
 
-```ini
-VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
-VITE_API_BASE_URL=http://localhost:5000/api
+Install and start the backend from the repository root:
+
+```bash
+cd backend
+npm install
+npm run dev
 ```
 
-**Important configuration notes:**
+The API listens on `http://localhost:5000`. Its health endpoint is `http://localhost:5000/api/health`.
 
-- Use only the AI provider keys required by your implementation.
-- Configure fallback models according to the model identifiers and provider logic supported by your backend.
-- The Google client ID used by the frontend and backend must belong to the appropriate configured Google Cloud OAuth client.
-- Add `.env` files to `.gitignore`. Never commit API keys, JWT secrets, or other credentials to GitHub.
-- Restart the backend and frontend after modifying environment variables.
-- Configure Google OAuth authorized origins and redirect URIs according to your authentication flow.
+### 2. Configure the frontend
 
----
+Create `frontend/.env`:
 
-## Workspace & Dashboard Highlights
+```env
+VITE_API_URL=http://localhost:5000/api
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id
+```
 
-### 1. Progressive Hint System
+`VITE_GOOGLE_CLIENT_ID` is optional when Google sign-in is not used. Then, from the repository root, start the frontend in a second terminal:
 
-The AI mentor provides four levels of assistance:
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-| Hint Level | Guidance | Learning Objective |
-| :--- | :--- | :--- |
-| Hint 1 — Nudge | A small clue or observation | Encourage independent thinking |
-| Hint 2 — Approach | A strategy or algorithmic direction | Help users identify the right approach |
-| Hint 3 — Pseudocode | A step-by-step algorithm outline | Translate the approach into implementation |
-| Hint 4 — Full Solution | A complete solution with explanation, when supported | Understand the final implementation |
+Open the local URL printed by Vite (normally `http://localhost:5173`). For Google sign-in, use the matching OAuth client ID in both environment files and allow the frontend origin in your Google OAuth configuration.
 
-The progressive structure encourages users to attempt each problem independently before requesting more detailed assistance.
+Keep `.env` files and secrets out of source control. In production, configure the same backend variables in your hosting provider, set `CLIENT_URL` to the deployed frontend origin, and set `VITE_API_URL` to the deployed API URL before building the frontend.
 
-### 2. Workspace Action Buttons
+## Project layout
 
-The primary workspace actions are:
+```text
+AlgoMentor/
+├── backend/
+│   ├── config/          # MongoDB connection
+│   ├── controllers/     # Auth, problems, AI, models, and stats
+│   ├── middleware/      # Authentication, validation, and errors
+│   ├── models/          # User, problem, and hint schemas
+│   ├── routes/          # REST API routes
+│   ├── utils/           # AI providers, Google auth, and stats helpers
+│   └── server.js
+└── frontend/
+    ├── src/
+    │   ├── components/  # Editor, hint ladder, navigation, and UI
+    │   ├── context/     # Auth, theme, and AI model state
+    │   ├── data/        # Curated practice problem library
+    │   ├── pages/       # Landing, practice, dashboard, and profile
+    │   └── api/         # Backend API client
+    └── vercel.json      # Client-side route rewrite
+```
 
-- **Next Hint:** Requests the next available level of AI guidance.
-- **Analyze Complexity:** Requests an explanation of the expected time and space complexity.
-- **Mark as Solved:** Records the problem as solved and updates progress metrics.
-- **Reset Code & Hints:** Clears the current code and resets the hint progression so the user can attempt the problem again.
+## Scripts
 
-### 3. Dashboard Metrics
+| Location | Command | Purpose |
+| --- | --- | --- |
+| `backend` | `npm run dev` | Start the API with Nodemon |
+| `backend` | `npm start` | Start the API |
+| `frontend` | `npm run dev` | Start the Vite development server |
+| `frontend` | `npm run build` | Build the production frontend |
+| `frontend` | `npm run lint` | Run Oxlint |
+| `frontend` | `npm run preview` | Preview the production build locally |
 
-- **Current Streak:** Tracks consecutive calendar days with at least one problem marked as solved, according to the application's streak rules.
-- **Problems Solved:** Displays the number of problems recorded as completed by the user.
-- **Independence Score:** Measures the proportion of solved problems completed using Hint 2 or a lower hint level.
+## Live demo
 
-For example, if a user solves 8 problems and 6 of those were completed using Hint 2 or lower, the Independence Score is 75%.
-
-*The exact metric depends on how the backend records hint usage and solved attempts.*
-
-
-
----
+[algomentor-topaz.vercel.app](https://algomentor-topaz.vercel.app/)
